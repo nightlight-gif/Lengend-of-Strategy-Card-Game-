@@ -339,6 +339,7 @@ void Player::InitStates(){
         w->Buffenemy=false;
         w->AIR_ATTACK=false;
         w->READY_TO_STRIKE=false;
+        w->playCardCount=0;
         w->DEF_DELAY=false;
         w->FATE=false;
         w->COMBO_CHANGE=false;
