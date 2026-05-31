@@ -260,7 +260,7 @@ void Player::ResetForNextTurn(){
 }
 void warrior::ResetForNextTurn(){
     Player::ResetForNextTurn();
-     if(!DEF_DELAY){
+     if(DEF_DELAY){
         DEF_DELAY=false;
     }
     else DEF=BaseDEF;
