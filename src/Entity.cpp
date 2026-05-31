@@ -261,10 +261,9 @@ void Player::ResetForNextTurn(){
 void warrior::ResetForNextTurn(){
     Player::ResetForNextTurn();
      if(!DEF_DELAY){
-        DEF=BaseDEF;
         DEF_DELAY=false;
     }
-    else DEF=0;
+    else DEF=BaseDEF;
     EndCombo();
     pendingComboEffect = CardEffect::None;
     Coin=maxCoin;
