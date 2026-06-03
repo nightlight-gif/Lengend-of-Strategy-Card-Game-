@@ -235,7 +235,7 @@ void CardDatabase::initialize() {
         "命運",
         Tag::Any,
         Tag::Any,
-        0,
+        5,
         0,
         CardEffect::FATE,
     };
@@ -274,6 +274,105 @@ void CardDatabase::initialize() {
         0,
         0,
         CardEffect::LAST_STAND,
+    };
+    dictionary[CardID::NEW_MOON_TRAINING]={
+        CardID::NEW_MOON_TRAINING,
+        "新月訓練",
+        Tag::A,
+        Tag::B,
+        1,
+        0,
+        CardEffect::NEW_MOON_TRAINING,
+    };
+    dictionary[CardID::LOOKING]={
+        CardID::LOOKING,
+        "窺視",
+        Tag::A,
+        Tag::Any,
+        11,
+        0,
+        CardEffect::LOOKING,
+    };
+    dictionary[CardID::FINAL_FIGHT]={
+        CardID::FINAL_FIGHT,
+        "最後的戰鬥",
+        Tag::None,
+        Tag::None,
+        5,
+        0,
+        CardEffect::FINAL_FIGHT,
+    };
+    dictionary[CardID::BROKEN_KNIFE]={
+        CardID::BROKEN_KNIFE,
+        "破碎的刀",
+        Tag::A,
+        Tag::A,
+        0,
+        0,
+        CardEffect::BROKEN_KNIFE,
+    };
+    dictionary[CardID::BLOOD_KNIFE]={
+        CardID::BLOOD_KNIFE,
+        "鮮血的刀",
+        Tag::A,
+        Tag::A,
+        8,
+        0,
+        CardEffect::BLOOD_KNIFE,
+    };
+    dictionary[CardID::FINAL_ONE]={
+        CardID::FINAL_ONE,
+        "最後的一擊",
+        Tag::A,
+        Tag::A,
+        20,
+        0,
+        CardEffect::FINAL_ONE,
+    };
+    dictionary[CardID::EMERGENCY]={
+        CardID::EMERGENCY,
+        "應急",
+        Tag::A,
+        Tag::B,
+        1,
+        0,
+        CardEffect::EMERGENCY,
+    };
+    dictionary[CardID::LAST_ATTACK]={
+        CardID::LAST_ATTACK,
+        "最後的攻擊",
+        Tag::A,
+        Tag::A,
+        3,
+        0,
+        CardEffect::LAST_ATTACK,
+    };
+    dictionary[CardID::IMPROVE_TRAINING]={
+        CardID::IMPROVE_TRAINING,
+        "強化訓練",
+        Tag::B,
+        Tag::A,
+        0,
+        1,
+        CardEffect::IMPROVE_TRAINING,
+    };
+    dictionary[CardID::LUCKY_COIN_ROAD]={
+        CardID::LUCKY_COIN_ROAD,
+        "幸運的硬幣之路",
+        Tag::B,
+        Tag::A,
+        0,
+        0,
+        CardEffect::LUCKY_COIN_ROAD,
+    };
+    dictionary[CardID::MEMORY_LANE]={
+        CardID::MEMORY_LANE,
+        "記憶之路",
+        Tag::B,
+        Tag::A,
+        0,
+        1,
+        CardEffect::MEMORY_LANE,
     };
 
 
@@ -360,8 +459,8 @@ bool CardDatabase::validateAllCards(std::vector<std::string>& errors) {
     }
     
     // 檢查總卡數
-    if (dictionary.size() != 30) {
-        errors.push_back("卡牌總數應為 30，實際為 " + std::to_string(dictionary.size()));
+    if (dictionary.size() != 41) {
+        errors.push_back("卡牌總數應為 41，實際為 " + std::to_string(dictionary.size()));
         allValid = false;
     }
     

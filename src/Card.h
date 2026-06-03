@@ -43,7 +43,21 @@ enum class CardEffect{
     COMBO_CHANGE,//失控侵蝕
     FAIR_TRADE,//均衡天秤
     LEGENDARY_COMBO,//傳說之證
-    LAST_STAND//最後的決斷
+    LAST_STAND,//最後的決斷
+
+    FINAL_FIGHT,//終章決戰
+    LOOKING,//懸崖前的注視
+    NEW_MOON_TRAINING,//新月的訓練
+    BROKEN_KNIFE,//斷劍
+    BLOOD_KNIFE,//血劍
+    FINAL_ONE,//終極一擊
+    EMERGENCY,//應急
+
+    //補充史詩卡
+    LAST_ATTACK,//最後的攻勢
+    IMPROVE_TRAINING,//強化訓練
+    LUCKY_COIN_ROAD,//幸運的硬幣之路
+    MEMORY_LANE//記憶小徑
 
     
 
@@ -84,7 +98,22 @@ enum class CardID {
     COMBO_CHANGE=26,//狂戰士之魂
     FAIR_TRADE=27,//均衡天秤
     LEGENDARY_COMBO=28,//傳說之證
-    LAST_STAND=29//最後的決斷
+    LAST_STAND=29,//最後的決斷
+
+    //補充普通卡
+    FINAL_FIGHT=30,//終章決戰
+    LOOKING=31,//懸崖前的注視
+    NEW_MOON_TRAINING=32,//新月的訓練
+    BROKEN_KNIFE=33,//斷劍
+    BLOOD_KNIFE=34,//血劍
+    FINAL_ONE=35,//終極一擊
+    EMERGENCY=36,//應急
+
+    //補充史詩卡
+    LAST_ATTACK=37,//最後的攻勢
+    IMPROVE_TRAINING=38,//強化訓練
+    LUCKY_COIN_ROAD=39,//幸運的硬幣之路
+    MEMORY_LANE=40//記憶小徑
 
 };
 class Card{

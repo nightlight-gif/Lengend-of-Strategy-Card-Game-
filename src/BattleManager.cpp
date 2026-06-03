@@ -125,11 +125,14 @@ void BattleManager::InitNextLevel(){
 
 void BattleManager::GenerateCardChoices(){
     cardChoices.clear();
-    int minIndex = 0;
-    int maxIndex = 12; 
-    int poolSize = (maxIndex - minIndex) + 1;
+    // 普通卡池：原有 0-12 + 新卡 30, 31, 32, 33, 36
+    std::vector<int> normalCardPool = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 30, 31, 32, 33, 36};
+    //0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12
+    int poolSize = normalCardPool.size();
+    
     while (cardChoices.size() < 3) {
-        int randomIndex = minIndex + (rand() % poolSize);
+        int randomPoolIndex = rand() % poolSize;
+        int randomIndex = normalCardPool[randomPoolIndex];
         Card newCard = CardDatabase::getCard(static_cast<CardID>(randomIndex));
         
         // 檢查是否已經存在相同的卡牌
@@ -145,18 +148,19 @@ void BattleManager::GenerateCardChoices(){
             cardChoices.push_back(newCard);
         }
     }
-}//從這實作
+}
 
 void BattleManager::GenerateEpicBuffChoices(){
     epicBuffChoices.clear();
 
-    int minEpicIndex = 13; 
-    int maxEpicIndex = 23; 
-    int poolSize = (maxEpicIndex - minEpicIndex) + 1;
+    // 史詩卡池：原有 13-23 + 新卡 37, 38, 39, 40
+    std::vector<int> epicCardPool = {13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 37, 38, 39, 40};
+    int poolSize = epicCardPool.size();
 
     while (epicBuffChoices.size() < 3) {
         
-        int randomIndex = minEpicIndex + (rand() % poolSize);
+        int randomPoolIndex = rand() % poolSize;
+        int randomIndex = epicCardPool[randomPoolIndex];
         Card newEpicCard = CardDatabase::getCard(static_cast<CardID>(randomIndex));
         
         // 檢查是否已經存在相同的卡牌

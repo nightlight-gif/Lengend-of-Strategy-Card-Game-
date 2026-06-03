@@ -17,7 +17,7 @@ class Player{
     Player(int hp) : HP(hp), maxHP(hp), ATK(0), DEF(0), BaseDEF(0), BaseATK(0) {}
     virtual ~Player() = default;
     virtual void ExecuteEffect(CardEffect target) = 0; 
-    virtual void ExecuteCombo(CardEffect target) = 0;
+    virtual void ExecuteCombo(CardEffect target, Tag cardTag) = 0;
     void ShuffleDeck();
 
     int HP;
@@ -26,6 +26,10 @@ class Player{
     int DEF=0;
     int BaseDEF=0;
     int BaseATK=0;
+    int Newmoon=0;
+    int Broken=0;
+    int BLOOD=0;
+    int MaxHandSize=5;
     std::vector<Card> deck;
     std::vector<Card> hand;
     std::vector<Card> discardPile;
@@ -40,14 +44,16 @@ class Player{
     virtual void ResetForNextTurn();
     virtual void InitBasicDeck()=0;
     void InitStates();
-    void discardHand();
-
+    void discardHand();    
+    bool removeCardFromDeck(CardID id);
 
 };
 
 class warrior:public Player{
     public:
     int Combo=0;
+    int playCardCount=0;
+    
     warrior();
     int getCoin();
     void ComboReached();
@@ -56,7 +62,7 @@ class warrior:public Player{
     Tag nextReq=Tag::None;
     CardEffect pendingComboEffect = CardEffect::None;
     void ExecuteEffect(CardEffect targetEffect);
-    void ExecuteCombo(CardEffect targetEffect);
+    void ExecuteCombo(CardEffect targetEffect, Tag cardTag) override;
     bool is_Fail_End_Turn=false;
     void loseCoin(int amount) {
         Coin -= amount;
@@ -78,19 +84,25 @@ class warrior:public Player{
     bool LEGENDARY_COMBO = false;
     bool COIN_TO_HP_LIMIT = false;
     bool UseA=true;
+    bool WIN=false;
 
     int ComboReachRequirement=5;
     
     int getCombo(){return Combo;}
+    int getHandCardCount(){return hand.size();}
     std::string getNextRequirement();
     int Coin = 2;
     int maxCoin=2;
+    int TRAINING=0;
     bool UseB=true;
+    int WIN_VALUE=2*3*5*7;
+    int LUCKY=0;
+
 
     private:
     void InitBasicDeck();
    
-    int playCardCount=0;
+    
 
     
 };

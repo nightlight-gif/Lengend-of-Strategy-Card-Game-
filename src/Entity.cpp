@@ -5,7 +5,7 @@
 #include <ctime>
 void Player::drawCard(int amount){
     for(int i=0;i<amount;i++){
-        if (hand.size() >= 5) break;
+        if (hand.size() >= MaxHandSize) break;
         if(deck.empty()){
             if(discardPile.empty())return;
             deck=discardPile;
@@ -71,8 +71,7 @@ bool warrior::PlayCardLogic(Card& card){
         }
     }
     else{
-        if(!FATE)this->ATK+=card.atk;
-        else this->ATK+=card.atk*2;
+        this->ATK+=card.atk;
         this->DEF+=card.def;
         ExecuteEffect(card.effect);
         playCardCount++;
@@ -83,7 +82,7 @@ bool warrior::PlayCardLogic(Card& card){
             Combo++;
             ComboReached();
             nextReq=card.nextReq;
-            ExecuteCombo(pendingComboEffect);
+            ExecuteCombo(pendingComboEffect, card.tag);
 
         }
         else{
@@ -114,7 +113,6 @@ void warrior::ExecuteEffect(CardEffect target){
             if(Combo==1) Coin++;
             break;
         case CardEffect::COIN_TO_HP_LIMIT:
-            // 只標記效果，在回合結束時檢查硬幣
             {
                 warrior* w = dynamic_cast<warrior*>(this);
                 if (w != nullptr) {
@@ -165,10 +163,6 @@ void warrior::ExecuteEffect(CardEffect target){
         case CardEffect::DEF_DELAY:
             DEF_DELAY=true;
             break;
-        case CardEffect::FATE:
-            Coin=maxCoin;
-            FATE=true;
-            break;
         case CardEffect::COMBO_CHANGE:
             COMBO_CHANGE=true;
             ComboReachRequirement=2;
@@ -188,11 +182,55 @@ void warrior::ExecuteEffect(CardEffect target){
         case CardEffect::LAST_STAND:
             ATK+=playCardCount*3;
             break;
+        //補充普通卡
+        case CardEffect::FINAL_FIGHT:
+            if(Coin==0 && getHandCardCount()==0){
+                ATK+=15;
+                EndCombo();
+            }
+            break;
+        case CardEffect::NEW_MOON_TRAINING:
+            ATK+=Newmoon*2;
+            break;
+        case CardEffect::EMERGENCY:
+            MaxHandSize--;
+            drawCard(2);
+            break;
+        case CardEffect::LOOKING:
+            ATK-=getHandCardCount();
+            break;
+        case CardEffect::FINAL_ONE:
+            if(WIN_VALUE%2==0 && Combo==1) WIN_VALUE=WIN_VALUE/2;
+            else if(WIN_VALUE%3==0 && Combo==2) WIN_VALUE=WIN_VALUE/3;
+            else if(WIN_VALUE%5==0 && Combo==3) WIN_VALUE=WIN_VALUE/5;
+            else if(WIN_VALUE%7==0 && Combo==4) WIN_VALUE=WIN_VALUE/7;
+            if(WIN_VALUE==1){
+                WIN=true;
+            }
+            break;
+        case CardEffect::IMPROVE_TRAINING:
+            DEF+=2*TRAINING;
+            break;
+        case CardEffect::LUCKY_COIN_ROAD:
+            LUCKY=rand()%2;
+            if(LUCKY==0){
+                Coin+=3;
+            }
+            else{
+                DEF+=3*Coin;
+            }
+            break;
+        case CardEffect::MEMORY_LANE:
+            Coin--;
+            drawCard(1);
+            break;
+        
+        
 
 
     }
 }
-void warrior::ExecuteCombo(CardEffect target){
+void warrior::ExecuteCombo(CardEffect target, Tag cardTag){
     switch(target){
         case CardEffect::RANDOM_DEF:
             DEF-=3;
@@ -250,11 +288,65 @@ void warrior::ExecuteCombo(CardEffect target){
             ATK+=Combo;
             EndCombo();
             break;
+        case CardEffect::NEW_MOON_TRAINING:
+            Newmoon++;
+            break;
+        case CardEffect::BROKEN_KNIFE:
+            Broken+=Coin;
+            break;
+        case CardEffect::BLOOD_KNIFE:
+            BLOOD++;
+            break;
+        case CardEffect::FINAL_ONE:
+            Coin++;
+            break;
+        case CardEffect::EMERGENCY:
+            DEF+=2;
+            break;
+        case CardEffect::LAST_ATTACK:
+        {
+            ATK+=Coin*Coin*3;
+            Coin=0;
+            EndCombo();
+            break;
+        }
+        case CardEffect::LOOKING:
+            if(cardTag==Tag::A) ATK-=2;
+            else if(cardTag==Tag::B) DEF-=4;
+            else if(cardTag==Tag::Any){
+                ATK-=2;
+                DEF-=3;
+            } 
+            break;
+        case CardEffect::FATE:
+            if(cardTag==Tag::A) FATE=true;
+            else if(cardTag==Tag::B) drawCard(2);
+            else if(cardTag==Tag::Any){
+                drawCard(1);
+                ATK+=5;
+            }
+            break;
+        case CardEffect::IMPROVE_TRAINING:
+            TRAINING++;
+            break;
+        case CardEffect::LUCKY_COIN_ROAD:
+            if(LUCKY==0){
+                DEF+=3*Coin;
+            }
+            else{
+                Coin+=3;
+            }
+            LUCKY=0;
+            break;
+        case CardEffect::MEMORY_LANE:
+            drawCard(2);
+            break;
+
+
 
     }
 }
 void Player::ResetForNextTurn(){
-    ATK=BaseATK;
     discardHand();
     drawCard(5);
 }
@@ -264,6 +356,11 @@ void warrior::ResetForNextTurn(){
         DEF_DELAY=false;
     }
     else DEF=BaseDEF;
+    if(FATE){
+        ATK=ATK/2;
+        FATE=false;
+    }
+    else ATK=BaseATK;
     EndCombo();
     pendingComboEffect = CardEffect::None;
     Coin=maxCoin;
@@ -280,6 +377,16 @@ void Player::discardHand(){
         hand.pop_back();
     }
     hand.clear();
+}
+
+bool Player::removeCardFromDeck(CardID id){
+    for(int i = 0; i < deck.size(); i++){
+        if(deck[i].id == id){
+            deck.erase(deck.begin() + i);
+            return true;
+        }
+    }
+    return false;
 }
 
 
@@ -348,6 +455,23 @@ void Player::InitStates(){
         //w->atk=0;
         w->DEF=0;
         w->BaseDEF=0;
+        w->MaxHandSize=5;
+        w->Newmoon=0;
+        w->WIN_VALUE=2*3*5*7;
+        w->WIN=false;
+        w->TRAINING=0;
+        if(w->Broken>=20){
+            w->Broken=0;
+            if(w->removeCardFromDeck(CardID::BROKEN_KNIFE)){
+                w->deck.push_back(CardDatabase::getCard(CardID::BLOOD_KNIFE));
+            }
+        }
+        if(w->BLOOD>=8){
+            w->BLOOD=0;
+            if(w->removeCardFromDeck(CardID::BLOOD_KNIFE)){
+                w->deck.push_back(CardDatabase::getCard(CardID::FINAL_ONE));
+            }
+        }
 
     }
 }

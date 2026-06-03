@@ -6,7 +6,7 @@ UI::~UI() {
 }
 void UI::LoadResources(){
     
-    for(int i = 0; i <= 29; ++i){
+    for(int i = 0; i <= 40; ++i){
         CardID id = static_cast<CardID>(i);
         std::string fullPath = texturePath + std::to_string(i) + ".png";
 
@@ -55,7 +55,7 @@ void UI::DrawCharacterSelect(){
     Rectangle warriorBox = { 540, 200, 200, 350 };
     DrawRectangleRec(warriorBox, GRAY);
     
-    // 繪製戰士圖 (假設原圖較大，縮放 0.5f)
+    // 繪製戰士圖 (縮放 0.12f)
     Vector2 warriorPos = { 515, 170 };
     DrawTextureEx(warriorTexture, warriorPos, 0.0f, 0.12f, WHITE);
     
@@ -160,7 +160,7 @@ void UI::DrawCardChoices(const std::vector<Card>& choices){
 
     const float baseWidth = 1056.0f;
     const float rewardScale = 0.25f;
-    const float cardWidth = baseWidth * rewardScale;  // ~264f
+    const float cardWidth = baseWidth * rewardScale;  
     const float spacing = cardWidth * 1.2f;  // 卡牌寬度 + 0.2倍空隙
     
     float totalWidth = (choices.size() - 1) * spacing + cardWidth;
@@ -216,7 +216,7 @@ int UI::GetClickedCardIndex(const std::vector<Card>& cards, bool isReward) {
     Vector2 mousePos = GetMousePosition();
     
     
-   const float baseWidth = 1056.0f;
+    const float baseWidth = 1056.0f;
     const float baseHeight = 1408.0f;
     
     float scale = isReward ? 0.25f : 0.18f;
@@ -241,5 +241,3 @@ int UI::GetClickedCardIndex(const std::vector<Card>& cards, bool isReward) {
     }
     return -1;
 }
-
-//實作史詩卡牌 並 優化界面
