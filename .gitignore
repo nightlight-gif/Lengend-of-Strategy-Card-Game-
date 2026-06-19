@@ -1,2 +1,23 @@
+# ===== CMake / 建置產物（不應進版控）=====
 build/
-worstCardgame_Release.zip
+/CMakeFiles/
+/_deps/
+CMakeCache.txt
+cmake_install.cmake
+
+# ===== 編譯輸出 / 執行檔 =====
+*.exe
+*.o
+*.obj
+worstCardgame
+DungeonBattle
+worstCardgame_Release/
+
+# ===== 下載的函式庫壓縮檔 =====
+*.zip
+*.zip.1
+
+# ===== 編輯器 / 系統雜項 =====
+*.save
+Thumbs.db
+.DS_Store
