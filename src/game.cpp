@@ -64,7 +64,7 @@ void Game::Update() {
                     ui.SetMenuState(3); // 失敗
                 }
                 else if (battleManager->IsMonsterDead()){
-                    if (battleManager->GetCurrentLevel() == 11) {
+                    if (battleManager->IsOnFinalLevel()) {
                         ui.SetMenuState(4); // 勝利
                     }
                     else {

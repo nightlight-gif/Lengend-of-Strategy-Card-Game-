@@ -60,7 +60,7 @@ void BattleManager::ProcessCardSelectPhase(){
 void BattleManager::ProcessBuffSelectPhase(){
     // 處理史詩或傳說獎勵的選擇
     int clickedIndex = -1;
-    if (currentLevel == 3 || currentLevel == 8) {
+    if (IsEpicRewardLevel(currentLevel)) {
         clickedIndex = ui->GetClickedCardIndex(epicBuffChoices, true);
         if (clickedIndex != -1) {
             Card& selected = epicBuffChoices[clickedIndex];
@@ -70,7 +70,7 @@ void BattleManager::ProcessBuffSelectPhase(){
             currentState = BattleState::NEXT_LEVEL_INIT;
             return;
         }
-    } else if (currentLevel == 5 || currentLevel == 10) {
+    } else if (IsLegendRewardLevel(currentLevel)) {
         clickedIndex = ui->GetClickedCardIndex(legendCardChoices, true);
         if (clickedIndex != -1) {
             Card& selected = legendCardChoices[clickedIndex];
@@ -100,10 +100,10 @@ void BattleManager::InitNextLevel(){
               << ", GrowATK=" << currentMonster->GrowATK);
 
     // 根據 currentLevel 初始化新的怪物
-    if(currentLevel == 6 || currentLevel == 11) {
+    if(IsLegendMonsterLevel(currentLevel)) {
         currentMonster->upgradeFromLegendCard();
     }
-    else if(currentLevel == 4 || currentLevel == 9){
+    else if(IsEpicMonsterLevel(currentLevel)){
         currentMonster->upgradeFromEpicCard();
     }
     else currentMonster->upgradeFromNormalCard();
@@ -247,9 +247,9 @@ void BattleManager::Draw(){
             break;
         case BattleState::REWARD_BUFF_SELECT:
             // 根據當前關卡顯示對應的獎勵選項
-            if (currentLevel == 3 || currentLevel == 8) {
+            if (IsEpicRewardLevel(currentLevel)) {
                 ui->DrawCardChoices(epicBuffChoices);
-            } else if (currentLevel == 5 || currentLevel == 10) {
+            } else if (IsLegendRewardLevel(currentLevel)) {
                 ui->DrawCardChoices(legendCardChoices);
             }
             break;
@@ -272,11 +272,11 @@ void BattleManager::EnterRewardPhase() {
     epicBuffChoices.clear();
     legendCardChoices.clear();
 
-    if(currentLevel == 3 || currentLevel == 8) {
+    if(IsEpicRewardLevel(currentLevel)) {
         DBG("[DEBUG] EnterRewardPhase: generating epic reward choices for level=" << currentLevel);
         GenerateEpicBuffChoices();
         currentState = BattleState::REWARD_BUFF_SELECT;
-    } else if(currentLevel == 5 || currentLevel == 10) {
+    } else if(IsLegendRewardLevel(currentLevel)) {
         DBG("[DEBUG] EnterRewardPhase: generating legend reward choices for level=" << currentLevel);
         GenerateLegendCardChoices();
         currentState = BattleState::REWARD_BUFF_SELECT;

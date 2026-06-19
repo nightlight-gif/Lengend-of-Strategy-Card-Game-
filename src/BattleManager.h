@@ -40,12 +40,19 @@ class BattleManager {
     void GenerateEpicBuffChoices();
     void GenerateLegendCardChoices();
 
+    // 關卡里程碑（集中管理，避免魔法數字散落各處）
+    static bool IsEpicRewardLevel(int level)    { return level == 3 || level == 8; }   // 發放史詩卡獎勵
+    static bool IsLegendRewardLevel(int level)  { return level == 5 || level == 10; }  // 發放傳說卡獎勵
+    static bool IsEpicMonsterLevel(int level)   { return level == 4 || level == 9; }   // 怪物史詩升級
+    static bool IsLegendMonsterLevel(int level) { return level == 6 || level == 11; }  // 怪物傳說升級
+
 public:
     BattleManager(Player* p, monster* m,UI* u);
     ~BattleManager();
     void Update(); 
     void Draw();
-    int GetCurrentLevel() const { return currentLevel; } 
+    int GetCurrentLevel() const { return currentLevel; }
+    bool IsOnFinalLevel() const { return currentLevel == MAX_LEVEL; } // 是否在最終關（破關判定用）
     void EnterRewardPhase();
     bool IsMonsterDead() const;
 };
