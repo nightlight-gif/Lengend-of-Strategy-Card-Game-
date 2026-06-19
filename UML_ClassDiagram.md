@@ -5,7 +5,7 @@ graph TD
     subgraph Enums["列舉定義"]
         Tag["Tag<br/>None,A,B,Any"]
         CardEffect["CardEffect<br/>40+ Effects"]
-        CardID["CardID<br/>0-29 IDs"]
+        CardID["CardID<br/>0-40 IDs (41 cards)"]
         ClassType["ClassType<br/>WARRIOR,MAGE,ROGUE"]
         PlayResult["PlayResult<br/>SUCCESS,FAILURE,FORCED_END"]
         BattleState["BattleState<br/>6 States"]
@@ -30,7 +30,9 @@ graph TD
     end
 
     subgraph EnemySys["敵人系統"]
+        Opponent["Opponent<br/>Abstract Base<br/>takeDamage / ExecuteTurn<br/>ResetForNextTurn"]
         Monster["monster<br/>HP, ATK, DEF<br/>Upgrade System<br/>Epic Buffs"]
+        Opponent -->|inherited by| Monster
         Monster -->|uses| EpicBuffType
     end
 
@@ -38,7 +40,7 @@ graph TD
         Engine["BattleEngine<br/>PlayCard<br/>EndPlayerTurn<br/>ExecuteMonster"]
         Manager["BattleManager<br/>State Machine<br/>Turn Flow<br/>Reward Generation"]
         Engine -->|manages| Player
-        Engine -->|manages| Monster
+        Engine -->|"manages (Opponent*)"| Opponent
         Engine -->|uses| Card
         Engine -->|returns| PlayResult
         Manager -->|uses| BattleState
@@ -143,11 +145,3 @@ graph TD
 4. **REWARD_BUFF_SELECT**: 選擇 Epic Buff
 5. **NEXT_LEVEL_INIT**: 初始化下一關
 6. **GAME_OVER**: 遊戲結束
-
-## 測試區塊
-
-```mermaid
-graph TD
-    A[開始] --> B{判斷}
-    B -->|是| C[成功]
-    B -->|否| D[失敗]

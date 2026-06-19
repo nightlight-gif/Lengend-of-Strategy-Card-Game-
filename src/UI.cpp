@@ -1,4 +1,5 @@
 #include "UI.h"
+#include "Screen.h"
 #include <string>
 UI::UI():currentMenuState(0) {}
 UI::~UI() {
@@ -43,7 +44,7 @@ void UI::DrawStartMenu(){
     Rectangle startBtn = { 540, 400, 200, 60 };
     DrawRectangleRec(startBtn, MAROON);
     DrawText("START GAME", 570, 420, 20, RAYWHITE);
-    if (CheckCollisionPointRec(GetMousePosition(), startBtn)) {
+    if (CheckCollisionPointRec(Screen::GetVirtualMouse(), startBtn)) {
         DrawRectangleLinesEx(startBtn, 3, GOLD);
     }
 }
@@ -55,13 +56,15 @@ void UI::DrawCharacterSelect(){
     Rectangle warriorBox = { 540, 200, 200, 350 };
     DrawRectangleRec(warriorBox, GRAY);
     
-    // 繪製戰士圖 (縮放 0.12f)
+    // 繪製戰士圖：用「目標顯示寬度」換算縮放，素材換任何解析度顯示大小都不變
+    const float warriorW = 252.0f; // = 舊 2100*0.12
+    float wScale = warriorW / (float)warriorTexture.width;
     Vector2 warriorPos = { 515, 170 };
-    DrawTextureEx(warriorTexture, warriorPos, 0.0f, 0.12f, WHITE);
+    DrawTextureEx(warriorTexture, warriorPos, 0.0f, wScale, WHITE);
     
     DrawText("WARRIOR", 595, 480, 20, GOLD);
 
-    if (CheckCollisionPointRec(GetMousePosition(), warriorBox)) {
+    if (CheckCollisionPointRec(Screen::GetVirtualMouse(), warriorBox)) {
         DrawRectangleLinesEx(warriorBox, 4, SKYBLUE);
     }
 }
@@ -95,102 +98,98 @@ void UI::DrawBattleState(Player* p, monster* m, int level){
     Rectangle endTurnBtn = { 1100, 620, 150, 50 };
     DrawRectangleRec(endTurnBtn, DARKBLUE);
     DrawText("END TURN", 1130, 635, 18, WHITE);
-    if (CheckCollisionPointRec(GetMousePosition(), endTurnBtn)) DrawRectangleLinesEx(endTurnBtn, 2, WHITE);
+    if (CheckCollisionPointRec(Screen::GetVirtualMouse(), endTurnBtn)) DrawRectangleLinesEx(endTurnBtn, 2, WHITE);
 }
 
 void UI::DrawPlayerHand(const std::vector<Card>& hand) {
     if (hand.empty()) return; // 沒手牌就不畫
 
-    const float baseWidth = 1056.0f; 
-    const float baseHeight = 1408.0f; 
+    // 以「畫布像素的目標寬度」決定卡牌大小，再由各貼圖實際解析度換算縮放，
+    // 這樣素材換任何解析度都不影響顯示大小與點擊範圍。
+    const float aspect  = 1408.0f / 1056.0f; // 卡牌高/寬（縮圖後比例不變）
+    const float normalW = 190.0f;            // 一般手牌寬度（= 舊 1056*0.18）
+    const float hoverW  = 253.0f;            // 指到放大寬度（= 舊 1056*0.24）
+    const float spacing = 228.0f;            // 間距(包含0.2張牌的空隙)
+    const float normalH = normalW * aspect;
 
-    const float normalScale = 0.18f;  // 未選中時縮小
-    const float hoverScale = 0.24f;   // 指到時放大             
-    float spacing = 228.0f;           // 間距(包含0.2張牌的空隙)
-
-    float normalFinalWidth = baseWidth * normalScale; 
-    float totalWidth = ((hand.size() - 1) * spacing) + normalFinalWidth;
-    float startX = (GetScreenWidth() - totalWidth) / 2.0f;
+    float totalWidth = ((hand.size() - 1) * spacing) + normalW;
+    float startX = (Screen::VIRTUAL_WIDTH - totalWidth) / 2.0f;
     float startY = 480.0f;
 
-    int hoveredIndex = -1; 
-    Vector2 mousePos = GetMousePosition();
+    int hoveredIndex = -1;
+    Vector2 mousePos = Screen::GetVirtualMouse();
 
     // 碰撞判定
     for (int i = (int)hand.size() - 1; i >= 0; i--) {
         float cardX = startX + i * spacing;
-        Rectangle cardRect = { cardX, startY, normalFinalWidth, baseHeight * normalScale };
-        
+        Rectangle cardRect = { cardX, startY, normalW, normalH };
         if (CheckCollisionPointRec(mousePos, cardRect)) {
             hoveredIndex = i;
             break; // 到最上層被指到的牌停止
         }
     }
 
-    // 畫半透明
-    for (int i = 0; i < hand.size(); i++) {
+    // 畫一般牌（半透明）
+    for (int i = 0; i < (int)hand.size(); i++) {
         if (i == hoveredIndex) continue; // 跳過被指到的那張
-
+        if (!cardTextures.count(hand[i].id)) continue;
+        Texture2D tex = cardTextures[hand[i].id];
+        float scale = normalW / (float)tex.width; // 由實際貼圖尺寸換算
         Vector2 pos = { startX + i * spacing, startY };
-        if (cardTextures.count(hand[i].id)) {
-            DrawTextureEx(cardTextures[hand[i].id], pos, 0.0f, normalScale, Fade(WHITE, 0.6f));
-        }
+        DrawTextureEx(tex, pos, 0.0f, scale, Fade(WHITE, 0.6f));
     }
 
-    // 畫選中的牌 
-    if (hoveredIndex != -1) {
-        float hoverWidth = baseWidth * hoverScale;
-        float hoverHeight = baseHeight * hoverScale;
-        
-        // 放大的卡片中心對齊
+    // 畫指到的牌（放大、底部對齊原位）
+    if (hoveredIndex != -1 && cardTextures.count(hand[hoveredIndex].id)) {
+        Texture2D tex = cardTextures[hand[hoveredIndex].id];
+        float scale  = hoverW / (float)tex.width;
+        float hoverH = hoverW * aspect;
         Vector2 popPos = {
-            startX + hoveredIndex * spacing - ((hoverWidth - normalFinalWidth) / 2.0f),
-            startY - (hoverHeight - (baseHeight * normalScale)) 
+            startX + hoveredIndex * spacing - ((hoverW - normalW) / 2.0f),
+            startY - (hoverH - normalH)
         };
-
-        if (cardTextures.count(hand[hoveredIndex].id)) {
-            DrawTextureEx(cardTextures[hand[hoveredIndex].id], popPos, 0.0f, hoverScale, WHITE);
-        }
+        DrawTextureEx(tex, popPos, 0.0f, scale, WHITE);
     }
 }
 void UI::DrawCardChoices(const std::vector<Card>& choices){
-    DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Fade(BLACK, 0.6f));
+    DrawRectangle(0, 0, Screen::VIRTUAL_WIDTH, Screen::VIRTUAL_HEIGHT, Fade(BLACK, 0.6f));
     DrawText("CHOOSE A NEW CARD", 480, 180, 30, GOLD);
 
-    const float baseWidth = 1056.0f;
-    const float rewardScale = 0.25f;
-    const float cardWidth = baseWidth * rewardScale;  
+    const float cardWidth = 264.0f;          // 獎勵卡寬度（= 舊 1056*0.25）
     const float spacing = cardWidth * 1.2f;  // 卡牌寬度 + 0.2倍空隙
-    
+
     float totalWidth = (choices.size() - 1) * spacing + cardWidth;
-    float startX = GetScreenWidth() / 2.0f - totalWidth / 2.0f;
-    
-    for (int i = 0; i < choices.size(); i++) {
+    float startX = Screen::VIRTUAL_WIDTH / 2.0f - totalWidth / 2.0f;
+
+    for (int i = 0; i < (int)choices.size(); i++) {
         // 獎勵選牌放在畫面中央
         Vector2 pos = { startX + i * spacing, 250.0f };
-        DrawCardImage(choices[i].id, pos, rewardScale);
+        if (cardTextures.count(choices[i].id)) {
+            float scale = cardWidth / (float)cardTextures[choices[i].id].width;
+            DrawCardImage(choices[i].id, pos, scale);
+        }
     }
 }
 void UI::DrawGameOverScreen(){
-    DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Fade(MAROON, 0.8f));
+    DrawRectangle(0, 0, Screen::VIRTUAL_WIDTH, Screen::VIRTUAL_HEIGHT, Fade(MAROON, 0.8f));
     DrawText("GAME OVER", 500, 300, 60, WHITE);
     DrawText("Your journey ends here...", 520, 380, 20, GRAY);
 }
 void UI::DrawVictoryScreen(){
-    DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Fade(BLACK, 0.8f));
+    DrawRectangle(0, 0, Screen::VIRTUAL_WIDTH, Screen::VIRTUAL_HEIGHT, Fade(BLACK, 0.8f));
     DrawText("DEMO COMPLETED!", 400, 300, 50, GOLD);
     DrawText("Congratulations, Hero!", 520, 380, 20, RAYWHITE);
 }
 
 bool UI::IsStartButtonClicked(){
     Rectangle btn = { 540, 400, 200, 60 };
-    return CheckCollisionPointRec(GetMousePosition(), btn) && IsMouseButtonPressed(MOUSE_LEFT_BUTTON);
+    return CheckCollisionPointRec(Screen::GetVirtualMouse(), btn) && IsMouseButtonPressed(MOUSE_LEFT_BUTTON);
 }
 bool UI::IsWarriorSelected() {
     Rectangle warriorBox = { 540, 200, 200, 350 };
     
     // 偵測滑鼠是否點擊了戰士框框
-    if (CheckCollisionPointRec(GetMousePosition(), warriorBox) && IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
+    if (CheckCollisionPointRec(Screen::GetVirtualMouse(), warriorBox) && IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
         
         selectedClass = ClassType::WARRIOR; 
         
@@ -200,7 +199,7 @@ bool UI::IsWarriorSelected() {
 }
 bool UI::IsEndTurnButtonClicked(){
     Rectangle btn = { 1100, 620, 150, 50 };
-    return CheckCollisionPointRec(GetMousePosition(), btn) && IsMouseButtonPressed(MOUSE_LEFT_BUTTON);
+    return CheckCollisionPointRec(Screen::GetVirtualMouse(), btn) && IsMouseButtonPressed(MOUSE_LEFT_BUTTON);
 }
 
 void UI::DrawCardImage(CardID id, Vector2 position, float scale){
@@ -212,21 +211,17 @@ void UI::DrawCardImage(CardID id, Vector2 position, float scale){
 int UI::GetClickedCardIndex(const std::vector<Card>& cards, bool isReward) {
     if (!IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) return -1;
 
-    Vector2 mousePos = GetMousePosition();
+    Vector2 mousePos = Screen::GetVirtualMouse();
     
     
-    const float baseWidth = 1056.0f;
-    const float baseHeight = 1408.0f;
-    
-    float scale = isReward ? 0.25f : 0.18f;
-    float currentSpacing = isReward ? 220.0f : 228.0f; 
-
-    float cardFinalWidth = baseWidth * scale;
-    float cardFinalHeight = baseHeight * scale;
+    const float aspect = 1408.0f / 1056.0f;
+    float cardFinalWidth  = isReward ? 264.0f : 190.0f; // = 舊 1056*0.25 / 1056*0.18
+    float cardFinalHeight = cardFinalWidth * aspect;
+    float currentSpacing  = isReward ? 220.0f : 228.0f;
 
     float totalContentWidth = ((cards.size() - 1) * currentSpacing) + cardFinalWidth;
     
-    float startX = (GetScreenWidth() - totalContentWidth) / 2.0f;
+    float startX = (Screen::VIRTUAL_WIDTH - totalContentWidth) / 2.0f;
     float startY = isReward ? 250.0f : 480.0f;
 
     for (int i = (int)cards.size() - 1; i >= 0; i--) {

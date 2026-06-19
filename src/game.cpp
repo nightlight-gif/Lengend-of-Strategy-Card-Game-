@@ -1,4 +1,5 @@
 #include "game.h"
+#include "Screen.h"
 #include <vector>
 #include <cstdio>
 
@@ -23,8 +24,12 @@ void Game::Init() {
 
     if (!IsWindowReady()) {
         fprintf(stderr, "FATAL ERROR: Could not initialize window. Check DISPLAY settings.\n");
-        exit(1); 
+        exit(1);
     }
+
+    // 允許自由拉動視窗，並設下限避免縮到看不見。
+    SetWindowState(FLAG_WINDOW_RESIZABLE);
+    SetWindowMinSize(640, 360);
 
     // 載入 UI   
     ui.LoadResources();
@@ -98,7 +103,19 @@ void Game::Update() {
 }
 
 void Game::Draw() {
+    // 先算出畫布在視窗中的位置與大小，用來裁切(scissor)出畫布範圍、其餘留黑邊。
+    float scale = Screen::GetScale();
+    int vpX = (int)((GetScreenWidth()  - Screen::VIRTUAL_WIDTH  * scale) * 0.5f);
+    int vpY = (int)((GetScreenHeight() - Screen::VIRTUAL_HEIGHT * scale) * 0.5f);
+    int vpW = (int)(Screen::VIRTUAL_WIDTH  * scale);
+    int vpH = (int)(Screen::VIRTUAL_HEIGHT * scale);
+
     BeginDrawing();
+    ClearBackground(BLACK); // 整個視窗先填黑 → 畫布以外就是黑邊
+
+    BeginScissorMode(vpX, vpY, vpW, vpH); // 限制繪製只發生在畫布範圍內
+    BeginMode2D(Screen::GetCamera());     // 套用「畫布座標→視窗」的縮放與置中
+
     ClearBackground(RAYWHITE);
 
     int currentState = ui.GetMenuState();
@@ -113,7 +130,7 @@ void Game::Draw() {
         case 2:
             if (battleManager != nullptr) {
                 // 分派細像給battelMannger
-                battleManager->Draw(); 
+                battleManager->Draw();
             }
             break;
         case 3:
@@ -124,6 +141,8 @@ void Game::Draw() {
             break;
     }
 
+    EndMode2D();
+    EndScissorMode();
     EndDrawing();
 }
 void Game::StartNewBattle() {
