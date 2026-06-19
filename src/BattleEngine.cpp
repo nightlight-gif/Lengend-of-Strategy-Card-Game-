@@ -1,6 +1,6 @@
 #include "BattleEngine.h"
 #include <algorithm>
-#include <iostream>
+#include "Debug.h"
 BattleEngine::BattleEngine(Player* p, monster* m) : player(p), currentMonster(m) {
 }
 void BattleEngine::ExecuteMonster(){
@@ -30,12 +30,12 @@ void BattleEngine::EndPlayerTurn(){
 
     }
     currentMonster->takeDamage(damageToMonster);
-    std::cout << "[DEBUG] EndPlayerTurn: 玩家造成 " << damageToMonster << " 傷害, 怪物 HP=" << currentMonster->HP << std::endl;
-    
+    DBG("[DEBUG] EndPlayerTurn: 玩家造成 " << damageToMonster << " 傷害, 怪物 HP=" << currentMonster->HP);
+
     if (currentMonster->isAlive) {
-        std::cout << "[DEBUG] 怪物存活，執行回合前 ATK=" << currentMonster->ATK << std::endl;
+        DBG("[DEBUG] 怪物存活，執行回合前 ATK=" << currentMonster->ATK);
         currentMonster->ResetForNextTurn(player);
-        std::cout << "[DEBUG] 怪物回合重置後 ATK=" << currentMonster->ATK << std::endl;
+        DBG("[DEBUG] 怪物回合重置後 ATK=" << currentMonster->ATK);
         ExecuteMonster();
     }
     
@@ -48,7 +48,7 @@ void BattleEngine::EndPlayerTurn(){
         }
         else if(w->WIN){
             w->ATK+=currentMonster->HP;
-             std::cout << "[DEBUG] 特殊勝利條件達成，增加攻擊力 " << currentMonster->HP << " 點, 玩家 ATK=" << player->ATK << std::endl;
+             DBG("[DEBUG] 特殊勝利條件達成，增加攻擊力 " << currentMonster->HP << " 點, 玩家 ATK=" << player->ATK);
         }
         w->COIN_TO_HP_LIMIT = false;
         w->WIN = false;
@@ -66,7 +66,7 @@ PlayResult BattleEngine::PlayCard(Card& card) {
         if (w != nullptr) {
             w->is_Fail_End_Turn = false;
         }
-        std::cout << "[DEBUG] PlayCard: heavy punch effect forced end turn after non-A card. CardID=" << static_cast<int>(card.id) << "\n";
+        DBG("[DEBUG] PlayCard: heavy punch effect forced end turn after non-A card. CardID=" << static_cast<int>(card.id));
         return PlayResult::FORCED_END_TURN;
     }
 

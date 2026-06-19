@@ -1,8 +1,8 @@
 #include "Entity.h"
-#include <iostream>
 #include <algorithm>
 #include <random>
 #include <ctime>
+#include "Debug.h"
 void Player::drawCard(int amount){
     for(int i=0;i<amount;i++){
         if (hand.size() >= MaxHandSize) break;
@@ -44,12 +44,12 @@ void warrior::ComboReached(){
 bool warrior::PlayCardLogic(Card& card){
 
     if (!UseA && card.tag == Tag::A) {
-        std::cout << "系統提示：絕對防禦狀態下，無法打出攻擊卡 (A 類)！" << std::endl;
+        DBG("系統提示：絕對防禦狀態下，無法打出攻擊卡 (A 類)！");
         return false;
     }
     
     if(card.tag==Tag::B && !UseB){
-        std::cout << "目前無法使用B牌！" << std::endl;
+        DBG("目前無法使用B牌！");
         return false;
     }
     if(Combo==0){
@@ -66,7 +66,7 @@ bool warrior::PlayCardLogic(Card& card){
             pendingComboEffect=card.effect;
         }
         else{
-            std::cout << "無硬幣且不在連擊狀態，無法出牌！" << std::endl;
+            DBG("無硬幣且不在連擊狀態，無法出牌！");
             return false;
         }
     }
@@ -117,7 +117,7 @@ void warrior::ExecuteEffect(CardEffect target){
                 warrior* w = dynamic_cast<warrior*>(this);
                 if (w != nullptr) {
                     w->COIN_TO_HP_LIMIT = true;
-                    std::cout << "[DEBUG] COIN_TO_HP_LIMIT: 標記效果，將在回合結束時檢查硬幣" << std::endl;
+                    DBG("[DEBUG] COIN_TO_HP_LIMIT: 標記效果，將在回合結束時檢查硬幣");
                 }
             }
             break;

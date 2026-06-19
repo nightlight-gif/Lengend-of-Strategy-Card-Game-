@@ -1,6 +1,6 @@
 #include "BattleManager.h"
 #include <cstdlib>
-#include <iostream>
+#include "Debug.h"
 void BattleManager::ProcessPlayerTurn(){
     if(!currentMonster->isAlive){
         return;
@@ -37,7 +37,7 @@ void BattleManager::ProcessMonsterTurn(){
         return;
     }
     else if(!currentMonster->isAlive){
-        std::cout << "[DEBUG] Monster dead at level=" << currentLevel << ", entering reward phase." << std::endl;
+        DBG("[DEBUG] Monster dead at level=" << currentLevel << ", entering reward phase.");
         player->BaseDEF=0;
         EnterRewardPhase();
         return;
@@ -53,7 +53,7 @@ void BattleManager::ProcessCardSelectPhase(){
         Card& selectedCard = cardChoices[clickedIndex];
         player->deck.push_back(selectedCard);
         cardChoices.clear();
-        std::cout << "[DEBUG] Player selected normal reward card id=" << static_cast<int>(selectedCard.id) << " at level=" << currentLevel << std::endl;
+        DBG("[DEBUG] Player selected normal reward card id=" << static_cast<int>(selectedCard.id) << " at level=" << currentLevel);
         currentState=BattleState::NEXT_LEVEL_INIT;
     }
 }
@@ -94,11 +94,11 @@ void BattleManager::InitNextLevel(){
     }
     
     // 調試輸出：升級前
-    std::cout << "\n=== InitNextLevel 開始 ===" << std::endl;
-    std::cout << "關卡: " << (currentLevel - 1) << " -> " << currentLevel << std::endl;
-    std::cout << "[升級前] BaseATK=" << currentMonster->BaseATK << ", ATK=" << currentMonster->ATK 
-              << ", GrowATK=" << currentMonster->GrowATK << std::endl;
-    
+    DBG("\n=== InitNextLevel 開始 ===");
+    DBG("關卡: " << (currentLevel - 1) << " -> " << currentLevel);
+    DBG("[升級前] BaseATK=" << currentMonster->BaseATK << ", ATK=" << currentMonster->ATK
+              << ", GrowATK=" << currentMonster->GrowATK);
+
     // 根據 currentLevel 初始化新的怪物
     if(currentLevel == 6 || currentLevel == 11) {
         currentMonster->upgradeFromLegendCard();
@@ -109,16 +109,16 @@ void BattleManager::InitNextLevel(){
     else currentMonster->upgradeFromNormalCard();
     
     // 調試輸出：升級後
-    std::cout << "[升級後] BaseATK=" << currentMonster->BaseATK << ", ATK=" << currentMonster->ATK 
-              << ", GrowATK=" << currentMonster->GrowATK << std::endl;
+    DBG("[升級後] BaseATK=" << currentMonster->BaseATK << ", ATK=" << currentMonster->ATK
+              << ", GrowATK=" << currentMonster->GrowATK);
 
     player->ResetForNextTurn();
 
-    std::cout << "=== 下一關開始 ===" << std::endl;
-    std::cout << "當前關卡: " << currentLevel << std::endl;
-    std::cout << "怪物 BaseATK=" << currentMonster->BaseATK << ", ATK=" << currentMonster->ATK << std::endl;
-    std::cout << "手牌數: " << player->hand.size() << std::endl;
-    std::cout << "牌庫數: " << player->deck.size() << std::endl;
+    DBG("=== 下一關開始 ===");
+    DBG("當前關卡: " << currentLevel);
+    DBG("怪物 BaseATK=" << currentMonster->BaseATK << ", ATK=" << currentMonster->ATK);
+    DBG("手牌數: " << player->hand.size());
+    DBG("牌庫數: " << player->deck.size());
 
     currentState=BattleState::PLAYER_TURN;
 }
@@ -273,15 +273,15 @@ void BattleManager::EnterRewardPhase() {
     legendCardChoices.clear();
 
     if(currentLevel == 3 || currentLevel == 8) {
-        std::cout << "[DEBUG] EnterRewardPhase: generating epic reward choices for level=" << currentLevel << std::endl;
+        DBG("[DEBUG] EnterRewardPhase: generating epic reward choices for level=" << currentLevel);
         GenerateEpicBuffChoices();
         currentState = BattleState::REWARD_BUFF_SELECT;
     } else if(currentLevel == 5 || currentLevel == 10) {
-        std::cout << "[DEBUG] EnterRewardPhase: generating legend reward choices for level=" << currentLevel << std::endl;
+        DBG("[DEBUG] EnterRewardPhase: generating legend reward choices for level=" << currentLevel);
         GenerateLegendCardChoices();
         currentState = BattleState::REWARD_BUFF_SELECT;
     } else {
-        std::cout << "[DEBUG] EnterRewardPhase: generating normal reward choices for level=" << currentLevel << std::endl;
+        DBG("[DEBUG] EnterRewardPhase: generating normal reward choices for level=" << currentLevel);
         GenerateCardChoices();
         currentState = BattleState::REWARD_CARD_SELECT;
     }
