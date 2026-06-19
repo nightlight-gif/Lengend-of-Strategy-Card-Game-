@@ -396,12 +396,8 @@ bool CardDatabase::validateCard(const Card& card, std::vector<std::string>& erro
         isValid = false;
     }
     
-    // 檢查2：Tag 應該是有效的值
-    if (card.tag == Tag::None) {
-        errors.push_back("Card " + card.name + ": 標籤不能是 None");
-        isValid = false;
-    }
-    
+    // 檢查2：Tag::None 是合法值（例如「最後的戰鬥」刻意不參與連擊），故不視為錯誤
+
     // 檢查3：ATK/DEF 應該是非負數
     if (card.atk < 0) {
         errors.push_back("Card " + card.name + ": ATK 不能是負數 (" + std::to_string(card.atk) + ")");
