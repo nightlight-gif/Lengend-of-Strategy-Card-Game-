@@ -1,5 +1,7 @@
 # ===== CMake / 建置產物（不應進版控）=====
 build/
+build-web/
+build*/
 /CMakeFiles/
 /_deps/
 CMakeCache.txt
