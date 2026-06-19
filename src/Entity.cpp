@@ -255,12 +255,13 @@ void warrior::ExecuteCombo(CardEffect target, Tag cardTag){
                 }
             }
             if(!hasA) drawCard(1);
+            break;
         }
         case CardEffect::LOCK_B_CARD:
             ATK+=3;
             break;
         case CardEffect::EXPLODE:
-            ATK+5;
+            ATK+=5;
             break;
         case CardEffect::CRAZY_DRAW:
             drawCard(5);
