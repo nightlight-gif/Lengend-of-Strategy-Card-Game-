@@ -2,7 +2,7 @@
 #define BATTLE_ENGINE_H
 
 #include "Entity.h"
-#include "monster.h"
+#include "Opponent.h"
 #include "Card.h"
 
 enum class PlayResult {
@@ -14,11 +14,11 @@ enum class PlayResult {
 class BattleEngine {
 private:
     Player* player;
-    monster* currentMonster;
-    void ExecuteMonster(); 
+    Opponent* currentMonster;
+    void ExecuteMonster();
 
 public:
-    BattleEngine(Player* p, monster* m);
+    BattleEngine(Player* p, Opponent* m);
     ~BattleEngine() = default;
 
     PlayResult PlayCard(Card& card);

@@ -1,6 +1,7 @@
 #ifndef MONSTER_H
 #define MONSTER_H
 #include "Entity.h"
+#include "Opponent.h"
 
 enum class EpicBuffType{
     HONING,// 增加 BaseATK+2
@@ -15,19 +16,13 @@ enum class EpicBuffType{
     BARBS,// 玩家打出 A 卡時受到 1 傷害
     CHILL// 每回合第一個 Coin 內的 A 卡 ATK-1
 };
-class monster{
+// 一般地城怪物：繼承 Opponent，並擁有怪物專屬的「升級成長」與「Epic Buff」機制。
+// （name / HP / maxHP / ATK / DEF / BaseATK / BaseDEF / isAlive 由 Opponent 基底提供）
+class monster : public Opponent {
     public:
-    std::string name = "Slime";
-    int HP=5;
-    int maxHP=5;
-    int ATK=0;
-    int DEF=0;
-    int BaseATK=5;
     float GrowATK=1.0;
-    int BaseDEF = 0;
     int GrowHP =15;
 
-    bool isAlive=true;
     bool hasBloodlust = false;
     bool hasLacerate = false;
     bool hasHeavyStun = false;
@@ -36,13 +31,21 @@ class monster{
     bool hasBarbs = false;
     bool hasChill = false;
     bool buffenemy = false;
-    void takeDamage(int damage);
+
+    monster() {
+        name = "Slime";
+        HP = 5;
+        maxHP = 5;
+        BaseATK = 5;
+    }
+
+    void takeDamage(int damage) override;
     void upgradeFromNormalCard();
     void upgradeFromEpicCard();
     void upgradeFromLegendCard();
     void applyEpicBuff(EpicBuffType buffType);
-    void ResetForNextTurn(Player* player);
-    void ExecuteTurn(Player* player);
+    void ResetForNextTurn(Player* player) override;
+    void ExecuteTurn(Player* player) override;
 
 };
 #endif

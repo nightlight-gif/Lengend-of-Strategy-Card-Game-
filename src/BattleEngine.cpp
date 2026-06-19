@@ -1,7 +1,7 @@
 #include "BattleEngine.h"
 #include <algorithm>
 #include "Debug.h"
-BattleEngine::BattleEngine(Player* p, monster* m) : player(p), currentMonster(m) {
+BattleEngine::BattleEngine(Player* p, Opponent* m) : player(p), currentMonster(m) {
 }
 void BattleEngine::ExecuteMonster(){
     currentMonster->ExecuteTurn(player);
