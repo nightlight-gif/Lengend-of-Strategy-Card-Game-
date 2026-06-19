@@ -9,8 +9,8 @@ void BattleEngine::ExecuteMonster(){
 
 void BattleEngine::EndPlayerTurn(){
     int damageToMonster = player->ATK;
-    if(dynamic_cast<warrior*>(player) != nullptr){
-        warrior* w = dynamic_cast<warrior*>(player);
+    warrior* w = dynamic_cast<warrior*>(player); // 轉型一次，整個函式共用
+    if(w != nullptr){
         if(w->AIR_ATTACK){
             damageToMonster += 3*currentMonster->HP/10;
             w->AIR_ATTACK=false;
@@ -40,7 +40,6 @@ void BattleEngine::EndPlayerTurn(){
     }
     
     // 檢查餘裕。仍有硬幣，增加 +5 HP 和 +5 maxHP。檢查特殊勝利條件。玩家成功達成條件，則視為特殊勝利，增加攻擊力等於怪物剩餘 HP 的值。
-    warrior* w = dynamic_cast<warrior*>(player);
     if (w != nullptr) {
         if(w->COIN_TO_HP_LIMIT && w->Coin > 0){
             w->HP += 5;

@@ -113,13 +113,9 @@ void warrior::ExecuteEffect(CardEffect target){
             if(Combo==1) Coin++;
             break;
         case CardEffect::COIN_TO_HP_LIMIT:
-            {
-                warrior* w = dynamic_cast<warrior*>(this);
-                if (w != nullptr) {
-                    w->COIN_TO_HP_LIMIT = true;
-                    DBG("[DEBUG] COIN_TO_HP_LIMIT: 標記效果，將在回合結束時檢查硬幣");
-                }
-            }
+            // this 本身就是 warrior，直接設旗標即可
+            COIN_TO_HP_LIMIT = true;
+            DBG("[DEBUG] COIN_TO_HP_LIMIT: 標記效果，將在回合結束時檢查硬幣");
             break;
         case CardEffect::LOCK_B_CARD:
             HP-=2;
@@ -434,8 +430,8 @@ void Player::InitStates(){
         burnPile.pop_back();
     }
     burnPile.clear();
-    if(dynamic_cast<warrior*>(this) != nullptr){
-        warrior* w = dynamic_cast<warrior*>(this);
+    warrior* w = dynamic_cast<warrior*>(this);
+    if(w != nullptr){
         w->Combo=0;
         w->nextReq=Tag::None;
         w->maxCoin=2;
