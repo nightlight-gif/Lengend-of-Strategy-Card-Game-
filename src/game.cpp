@@ -1,6 +1,16 @@
 #include "game.h"
 #include <vector>
 #include <cstdio>
+
+#if defined(PLATFORM_WEB)
+#include <emscripten/emscripten.h>
+// 網頁版不能用阻塞式無限迴圈，必須交出控制權給瀏覽器，
+// 由瀏覽器每一影格回呼這個函式。
+namespace {
+    Game* g_gameInstance = nullptr;
+    void WebFrame() { if (g_gameInstance) g_gameInstance->Tick(); }
+}
+#endif
 Game::Game() : battleManager(nullptr), player(nullptr), currentMonster(nullptr) {}
 Game::~Game() {
     Cleanup();
@@ -33,11 +43,20 @@ void Game::Init() {
     }
 }
 
+void Game::Tick() {
+    Update(); // 處理邏輯、監視按鈕
+    Draw();   // 繪製畫面
+}
+
 void Game::Run() {//跑的過程
+#if defined(PLATFORM_WEB)
+    g_gameInstance = this;
+    emscripten_set_main_loop(WebFrame, 0, 1); // 0 = 用瀏覽器更新頻率，1 = 模擬無限迴圈
+#else
     while (!WindowShouldClose()) {
-        Update(); // 處理邏輯、監視按鈕
-        Draw();   // 繪製畫面
+        Tick();
     }
+#endif
 }
 
 void Game::Update() {

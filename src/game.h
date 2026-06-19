@@ -22,6 +22,7 @@ public:
     void Init();//初始化
     void Run();//主迴圈
     void Cleanup();//清理
+    void Tick();//跑一個影格 (Update + Draw)；網頁版由瀏覽器每幀呼叫
 private:
     void Update();//監視  發送指令
     void Draw();//叫UI畫畫
