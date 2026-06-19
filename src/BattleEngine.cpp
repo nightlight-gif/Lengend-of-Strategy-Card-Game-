@@ -50,10 +50,10 @@ void BattleEngine::EndPlayerTurn(){
             w->ATK+=currentMonster->HP;
              std::cout << "[DEBUG] 特殊勝利條件達成，增加攻擊力 " << currentMonster->HP << " 點, 玩家 ATK=" << player->ATK << std::endl;
         }
+        w->COIN_TO_HP_LIMIT = false;
+        w->WIN = false;
     }
-    w->COIN_TO_HP_LIMIT = false;
-    w->WIN = false; 
-    
+
     player->ResetForNextTurn();
 }
 PlayResult BattleEngine::PlayCard(Card& card) {
