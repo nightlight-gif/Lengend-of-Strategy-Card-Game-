@@ -144,14 +144,8 @@ void Game::StartNewBattle() {
         }
         player->InitBasicDeck();
     } else {
-        // 進入新戰鬥HP 不變，重置護甲和狀態
-        player->DEF = 0; 
-        player->BaseDEF = 0;
-        warrior* w = dynamic_cast<warrior*>(player);
-        if (w != nullptr) {
-            w->Combo = 0;
-            w->is_Fail_End_Turn = false;
-        }
+        // 進入新戰鬥：HP 不變，重置護甲與狀態（多型，由各職業自行決定）
+        player->ResetForNewBattle();
     }
     if (player->hand.empty()) {
         player->drawCard(5); 

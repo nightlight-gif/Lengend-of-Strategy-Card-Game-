@@ -3,6 +3,7 @@
 #include <random>
 #include <ctime>
 #include "Debug.h"
+#include "Opponent.h"
 void Player::drawCard(int amount){
     for(int i=0;i<amount;i++){
         if (hand.size() >= MaxHandSize) break;
@@ -103,6 +104,45 @@ void warrior::EndCombo(){
     this->UseB=true;
     is_Fail_End_Turn=false;
     FATE=false;
+}
+// 結算「打出傷害」前的戰士專屬效果（原本散在 BattleEngine::EndPlayerTurn 裡用向下轉型處理）
+int warrior::OnDealDamage(int damage, Opponent* target){
+    if(AIR_ATTACK){
+        damage += 3*target->HP/10;
+        AIR_ATTACK=false;
+    }
+    if(READY_TO_STRIKE){
+        damage += damage/4;
+        READY_TO_STRIKE=false;
+    }
+    if(RECOVER){
+        HP += std::min(damage/2,10);
+        RECOVER=false;
+        if(HP > maxHP) HP = maxHP;
+    }
+    if(COMBO_CHANGE){
+        DEF=0;
+    }
+    return damage;
+}
+// 回合結束（怪物已反擊）後的戰士專屬結算
+void warrior::OnTurnEndResolve(Opponent* target){
+    if(COIN_TO_HP_LIMIT && Coin > 0){
+        HP += 5;
+        maxHP += 5;
+    }
+    else if(WIN){
+        ATK += target->HP;
+        DBG("[DEBUG] 特殊勝利條件達成，增加攻擊力 " << target->HP << " 點, 玩家 ATK=" << ATK);
+    }
+    COIN_TO_HP_LIMIT = false;
+    WIN = false;
+}
+// 進入新一場戰鬥的重置
+void warrior::ResetForNewBattle(){
+    Player::ResetForNewBattle(); // DEF=0; BaseDEF=0;
+    Combo = 0;
+    is_Fail_End_Turn = false;
 }
 void warrior::ExecuteEffect(CardEffect target){
     switch(target){
@@ -410,7 +450,7 @@ void warrior::InitBasicDeck(){
     ShuffleDeck();
 }
 
-std::string warrior::getNextRequirement(){
+std::string warrior::getNextRequirement() const{
     switch(nextReq){
         case Tag::None:
             return "None";
@@ -425,50 +465,53 @@ std::string warrior::getNextRequirement(){
 }
 
 void Player::InitStates(){
+    // 通用：把燒掉的牌還回牌庫
     for(size_t i=0;i<burnPile.size();i++){
         deck.push_back(burnPile.back());
         burnPile.pop_back();
     }
     burnPile.clear();
-    warrior* w = dynamic_cast<warrior*>(this);
-    if(w != nullptr){
-        w->Combo=0;
-        w->nextReq=Tag::None;
-        w->maxCoin=2;
-        w->UseB=true;
-        w->UseA=true;
-        w->is_Fail_End_Turn=false;
-        w->ComboCoin=false;
-        w->RECOVER=false;
-        w->Buffenemy=false;
-        w->AIR_ATTACK=false;
-        w->READY_TO_STRIKE=false;
-        w->playCardCount=0;
-        w->DEF_DELAY=false;
-        w->FATE=false;
-        w->COMBO_CHANGE=false;
-        w->FAIR_TRADE=false;
-        w->LEGENDARY_COMBO=false;
-        //w->atk=0;
-        w->DEF=0;
-        w->BaseDEF=0;
-        w->MaxHandSize=5;
-        w->Newmoon=0;
-        w->WIN_VALUE=2*3*5*7;
-        w->WIN=false;
-        w->TRAINING=0;
-        if(w->Broken>=20){
-            w->Broken=0;
-            if(w->removeCardFromDeck(CardID::BROKEN_KNIFE)){
-                w->deck.push_back(CardDatabase::getCard(CardID::BLOOD_KNIFE));
-            }
-        }
-        if(w->BLOOD>=8){
-            w->BLOOD=0;
-            if(w->removeCardFromDeck(CardID::BLOOD_KNIFE)){
-                w->deck.push_back(CardDatabase::getCard(CardID::FINAL_ONE));
-            }
-        }
+}
 
+void warrior::InitStates(){
+    Player::InitStates();       // 先做通用重置
+    // 戰士專屬狀態重置
+    Combo=0;
+    nextReq=Tag::None;
+    maxCoin=2;
+    UseB=true;
+    UseA=true;
+    is_Fail_End_Turn=false;
+    ComboCoin=false;
+    RECOVER=false;
+    Buffenemy=false;
+    AIR_ATTACK=false;
+    READY_TO_STRIKE=false;
+    playCardCount=0;
+    DEF_DELAY=false;
+    FATE=false;
+    COMBO_CHANGE=false;
+    FAIR_TRADE=false;
+    LEGENDARY_COMBO=false;
+    DEF=0;
+    BaseDEF=0;
+    MaxHandSize=5;
+    Newmoon=0;
+    WIN_VALUE=2*3*5*7;
+    WIN=false;
+    TRAINING=0;
+    // 斷劍累積達標 → 升級成血劍
+    if(Broken>=20){
+        Broken=0;
+        if(removeCardFromDeck(CardID::BROKEN_KNIFE)){
+            deck.push_back(CardDatabase::getCard(CardID::BLOOD_KNIFE));
+        }
+    }
+    // 血劍累積達標 → 升級成終極一擊
+    if(BLOOD>=8){
+        BLOOD=0;
+        if(removeCardFromDeck(CardID::BLOOD_KNIFE)){
+            deck.push_back(CardDatabase::getCard(CardID::FINAL_ONE));
+        }
     }
 }

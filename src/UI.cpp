@@ -76,11 +76,10 @@ void UI::DrawBattleState(Player* p, monster* m, int level){
     DrawText(TextFormat("HP: %d/%d", p->HP, p->maxHP), 60, 625, 18, WHITE);
     DrawText(TextFormat("DEF: %d", p->DEF), 50, 590, 20, SKYBLUE);
     DrawText(TextFormat("ATK: %d",p->ATK),50, 545, 20, RED);
-    warrior* w = dynamic_cast<warrior*>(p);
-    if(w!=nullptr) {
-        DrawText(TextFormat("COIN: %d", w->getCoin()), 50, 500, 20, GOLD);
-        DrawText(TextFormat("COMBO: %d", w->getCombo()), 50, 455, 20, GOLD);
-        DrawText(TextFormat("NEXT: %s", w->getNextRequirement().c_str()), 50, 410, 20, GOLD);
+    if(p->HasComboSystem()) {
+        DrawText(TextFormat("COIN: %d", p->GetCoinDisplay()), 50, 500, 20, GOLD);
+        DrawText(TextFormat("COMBO: %d", p->GetComboDisplay()), 50, 455, 20, GOLD);
+        DrawText(TextFormat("NEXT: %s", p->GetNextReqDisplay().c_str()), 50, 410, 20, GOLD);
     }
     // 怪物狀態 (右上)
     DrawRectangle(930, 80, 300, 25, BLACK);

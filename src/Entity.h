@@ -5,6 +5,9 @@
 #include<string>
 #include "CardDatabase.h"
 #include "Card.h"
+
+class Opponent; // 只用到指標，前向宣告即可
+
 enum class ClassType {
     NONE = -1,
     WARRIOR = 0,
@@ -43,9 +46,20 @@ class Player{
     virtual bool shouldForceEndTurn() { return false; }
     virtual void ResetForNextTurn();
     virtual void InitBasicDeck()=0;
-    void InitStates();
-    void discardHand();    
+    virtual void InitStates();
+    void discardHand();
     bool removeCardFromDeck(CardID id);
+
+    // ===== 玩家專屬掛勾（預設不做事；warrior 覆寫，讓呼叫端免去向下轉型 downcast）=====
+    virtual int  OnDealDamage(int baseDamage, Opponent* /*target*/) { return baseDamage; } // 結算打出傷害前的專屬效果
+    virtual void OnTurnEndResolve(Opponent* /*target*/) {}      // 回合結束後（怪物已反擊）的專屬結算
+    virtual void ClearForceEndTurn() {}                         // 清除「強制結束回合」狀態
+    virtual void ResetForNewBattle() { DEF = 0; BaseDEF = 0; }  // 進入新一場戰鬥的重置
+    // 顯示用：UI 透過這些查詢，不需 downcast
+    virtual bool HasComboSystem() const { return false; }
+    virtual int  GetCoinDisplay() const { return 0; }
+    virtual int  GetComboDisplay() const { return 0; }
+    virtual std::string GetNextReqDisplay() const { return "None"; }
 
 };
 
@@ -59,6 +73,15 @@ class warrior:public Player{
     void ComboReached();
     bool PlayCardLogic(Card& card) override;
     void ResetForNextTurn() override;
+    void InitStates() override;
+    int  OnDealDamage(int baseDamage, Opponent* target) override;
+    void OnTurnEndResolve(Opponent* target) override;
+    void ClearForceEndTurn() override { is_Fail_End_Turn = false; }
+    void ResetForNewBattle() override;
+    bool HasComboSystem() const override { return true; }
+    int  GetCoinDisplay() const override { return Coin; }
+    int  GetComboDisplay() const override { return Combo; }
+    std::string GetNextReqDisplay() const override { return getNextRequirement(); }
     Tag nextReq=Tag::None;
     CardEffect pendingComboEffect = CardEffect::None;
     void ExecuteEffect(CardEffect targetEffect);
@@ -90,7 +113,7 @@ class warrior:public Player{
     
     int getCombo(){return Combo;}
     int getHandCardCount(){return hand.size();}
-    std::string getNextRequirement();
+    std::string getNextRequirement() const;
     int Coin = 2;
     int maxCoin=2;
     int TRAINING=0;

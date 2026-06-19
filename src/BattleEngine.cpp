@@ -1,5 +1,4 @@
 #include "BattleEngine.h"
-#include <algorithm>
 #include "Debug.h"
 BattleEngine::BattleEngine(Player* p, Opponent* m) : player(p), currentMonster(m) {
 }
@@ -8,27 +7,7 @@ void BattleEngine::ExecuteMonster(){
 }
 
 void BattleEngine::EndPlayerTurn(){
-    int damageToMonster = player->ATK;
-    warrior* w = dynamic_cast<warrior*>(player); // 轉型一次，整個函式共用
-    if(w != nullptr){
-        if(w->AIR_ATTACK){
-            damageToMonster += 3*currentMonster->HP/10;
-            w->AIR_ATTACK=false;
-        }
-        if(w->READY_TO_STRIKE){
-            damageToMonster += damageToMonster/4;
-            w->READY_TO_STRIKE=false;
-        }
-        if(w->RECOVER){
-            player->HP += std::min(damageToMonster/2,10);
-            w->RECOVER=false;
-            if(player->HP > player->maxHP) player->HP = player->maxHP;
-        }
-        if(w->COMBO_CHANGE){
-            w->DEF=0;
-        }
-
-    }
+    int damageToMonster = player->OnDealDamage(player->ATK, currentMonster);
     currentMonster->takeDamage(damageToMonster);
     DBG("[DEBUG] EndPlayerTurn: 玩家造成 " << damageToMonster << " 傷害, 怪物 HP=" << currentMonster->HP);
 
@@ -39,19 +18,8 @@ void BattleEngine::EndPlayerTurn(){
         ExecuteMonster();
     }
     
-    // 檢查餘裕。仍有硬幣，增加 +5 HP 和 +5 maxHP。檢查特殊勝利條件。玩家成功達成條件，則視為特殊勝利，增加攻擊力等於怪物剩餘 HP 的值。
-    if (w != nullptr) {
-        if(w->COIN_TO_HP_LIMIT && w->Coin > 0){
-            w->HP += 5;
-            w->maxHP += 5;
-        }
-        else if(w->WIN){
-            w->ATK+=currentMonster->HP;
-             DBG("[DEBUG] 特殊勝利條件達成，增加攻擊力 " << currentMonster->HP << " 點, 玩家 ATK=" << player->ATK);
-        }
-        w->COIN_TO_HP_LIMIT = false;
-        w->WIN = false;
-    }
+    // 回合結束後的玩家專屬結算（餘裕 +HP、特殊勝利等）
+    player->OnTurnEndResolve(currentMonster);
 
     player->ResetForNextTurn();
 }
@@ -61,10 +29,7 @@ PlayResult BattleEngine::PlayCard(Card& card) {
     }
 
     if (card.id != CardID::FAIL_END_TURN && player->shouldForceEndTurn()) {
-        warrior* w = dynamic_cast<warrior*>(player);
-        if (w != nullptr) {
-            w->is_Fail_End_Turn = false;
-        }
+        player->ClearForceEndTurn();
         DBG("[DEBUG] PlayCard: heavy punch effect forced end turn after non-A card. CardID=" << static_cast<int>(card.id));
         return PlayResult::FORCED_END_TURN;
     }
