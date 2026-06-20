@@ -27,9 +27,13 @@ void Game::Init() {
         exit(1);
     }
 
-    // 允許自由拉動視窗，並設下限避免縮到看不見。
+#if !defined(PLATFORM_WEB)
+    // 桌面：允許自由拉動視窗，並設下限避免縮到看不見。
+    // web 不設 resizable：framebuffer 固定 1280x720，改由 HTML/CSS 等比例縮放 canvas，
+    // 避免 raylib 在高 DPI 螢幕下動態調整 canvas 造成畫面嚴重偏移。
     SetWindowState(FLAG_WINDOW_RESIZABLE);
     SetWindowMinSize(640, 360);
+#endif
 
     // 載入 UI   
     ui.LoadResources();

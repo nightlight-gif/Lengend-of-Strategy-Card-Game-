@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>worstCardGame</title>
+<style>
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    overflow: hidden; background: #000;
+  }
+  body { display: flex; align-items: center; justify-content: center; }
+
+  /* canvas 維持 16:9：取「能塞進視窗的最大 16:9 方框」，置中，其餘為黑邊。
+     canvas 元素框 = 實際畫面範圍，滑鼠座標才能正確對應。 */
+  canvas.emscripten {
+    display: block; border: 0; background: #000;
+    width:  min(100vw, 177.78vh);  /* 16:9 寬 = 高 * 16/9 */
+    height: min(56.25vw, 100vh);   /* 16:9 高 = 寬 * 9/16 */
+  }
+
+  #loading {
+    position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    color: #bdd72e; font-family: Arial, "Microsoft JhengHei", sans-serif;
+    font-size: 22px; z-index: 10; white-space: pre;
+  }
+</style>
+</head>
+<body>
+  <div id="loading">載入中…</div>
+  <canvas class="emscripten" id="canvas" oncontextmenu="event.preventDefault()" tabindex="-1"></canvas>
+  <script>
+    var loadingEl = document.getElementById('loading');
+    var Module = {
+      canvas: document.getElementById('canvas'),
+      // emscripten 載入過程會呼叫這個更新狀態；傳空字串代表載完 → 隱藏提示
+      setStatus: function (text) {
+        if (!loadingEl) return;
+        if (text) loadingEl.textContent = text;
+        else loadingEl.style.display = "none";
+      },
+      monitorRunDependencies: function () {}
+    };
+    Module.setStatus("載入中…");
+    window.onerror = function () { Module.setStatus("發生錯誤，請開 F12 Console 查看"); };
+  </script>
+  {{{ SCRIPT }}}
+</body>
+</html>

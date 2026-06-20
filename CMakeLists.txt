@@ -84,6 +84,8 @@ if(EMSCRIPTEN)
         "-sUSE_GLFW=3"               # raylib(Web) 的視窗/輸入後端
         "-sALLOW_MEMORY_GROWTH=1"    # 一次載入 40+ 張貼圖時讓 wasm 堆可動態擴張
         "-sFORCE_FILESYSTEM=1"       # 確保檔案系統被連入（搭配 --preload-file）
+        # 自訂 HTML 外殼：canvas 等比例填滿視窗、置中黑邊，取代 emscripten 預設開發頁
+        "--shell-file" "${CMAKE_SOURCE_DIR}/shell.html"
         # 把專案根目錄 resources/ 打包進 .data 並掛到虛擬 FS 的 "resources"，
         # 對應程式裡 "resources/0.png" / "resources/warrior.png" 等相對路徑。
         "--preload-file" "${CMAKE_SOURCE_DIR}/resources@resources"
